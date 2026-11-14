@@ -4,14 +4,15 @@ Shared Antigravity governance rules and project templates synced across `toniabo
 
 ## Structure
 - `global/rules/` — Symlinked into `~/.gemini/rules/` on each machine (`multi-agent-policy.md`, `git-workflow.md`, `filesystem-and-security.md`, `software-ethic.md`).
-- `templates/` — Starting templates for new repositories (`AGENTS.md.template`, `.gitignore.base`).
+- `templates/` — Starting templates for new repositories (`AGENTS.md.template`, `.gitignore.base`, `SPEC.md`).
 - `install_global_rules.sh` — Idempotent script to symlink all `global/rules/*.md` into `~/.gemini/rules/`.
 
 ## Setup on a Machine
 ```bash
-git clone https://github.com/Murbellass/agent-governance.git /mnt/fast/Antigravity/agent-governance
-/mnt/fast/Antigravity/agent-governance/install_global_rules.sh
+git clone https://github.com/Murbellass/agent-governance.git <path/to/agent-governance>
+<path/to/agent-governance>/install_global_rules.sh
 ```
+*(e.g., `/mnt/fast/Antigravity/agent-governance` on `toniabomserv`, or `~/Antigravity/agent-governance` on `nobara-1` / laptop.)*
 
 ## New Project Bootstrap
 1. Create the repository on NVMe (`/mnt/fast/Antigravity/<project>/`), never on `/mnt/storage/gdrive_mirror/`.

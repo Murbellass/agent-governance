@@ -8,8 +8,8 @@ description: Git branching, worktree isolation, commit hygiene, and rollback pro
 ## 1. Branch & Worktree Creation
 - Never modify tracked files directly on `main`.
 - For single-agent tasks, create a descriptive branch first: `git checkout -b <feat|fix>/<short-slug>`.
-- For parallel multi-agent tasks, create an isolated worktree on fast NVMe storage with strictly non-overlapping file write scopes:
-  `git worktree add /mnt/fast/worktrees/<slug> -b <feat|fix>/<slug>`
+- For parallel multi-agent tasks, create an isolated worktree on local NVMe/SSD storage with strictly non-overlapping file write scopes:
+  `git worktree add ../worktrees/<slug> -b <feat|fix>/<slug>` *(or `/mnt/fast/worktrees/<slug>` on `toniabomserv`)*
 - Fresh worktrees omit `.venv/` and `.env`; symlink `.venv` from the main repo (or invoke its `pytest` binary directly) and keep `.env` mocked unless integration tests require it.
 - If a subagent needs read access to a file inside another active subagent's write scope, the Orchestrator must wait until the owning subagent completes before granting access.
 
