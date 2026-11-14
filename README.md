@@ -1,18 +1,23 @@
 # `agent-governance`
 
-Shared Antigravity governance rules and project templates synced across `toniabomserv`, `nobara-1`, and CachyOS laptop.
+Shared Antigravity governance rules and project templates synced across `toniabomserv`, `nobara-1`, CachyOS laptop, and `steamdeck`.
 
 ## Structure
-- `global/rules/` — Symlinked into `~/.gemini/rules/` on each machine (`multi-agent-policy.md`, `git-workflow.md`).
-- `global/templates/` — Starting templates for new repositories (`AGENTS.md.template`, `.gitignore.base`, `SPEC.md`).
+- `global/rules/` — Symlinked into `~/.gemini/rules/` on each machine (`multi-agent-policy.md`, `git-workflow.md`, `filesystem-and-security.md`, `software-ethic.md`).
+- `templates/` — Starting templates for new repositories (`AGENTS.md.template`, `.gitignore.base`).
+- `install_global_rules.sh` — Idempotent script to symlink all `global/rules/*.md` into `~/.gemini/rules/`.
 
 ## Setup on a Machine
 ```bash
 git clone https://github.com/Murbellass/agent-governance.git /mnt/fast/Antigravity/agent-governance
-mkdir -p ~/.gemini/rules
-ln -sf /mnt/fast/Antigravity/agent-governance/global/rules/multi-agent-policy.md ~/.gemini/rules/multi-agent-policy.md
-ln -sf /mnt/fast/Antigravity/agent-governance/global/rules/git-workflow.md ~/.gemini/rules/git-workflow.md
+/mnt/fast/Antigravity/agent-governance/install_global_rules.sh
 ```
 
+## New Project Bootstrap
+1. Create the repository on NVMe (`/mnt/fast/Antigravity/<project>/`), never on `/mnt/storage/gdrive_mirror/`.
+2. Run `git init -b main`.
+3. Copy `templates/.gitignore.base` to `.gitignore`, add project-specific ignores (e.g., `.nexus_api_key`, `/bin/`, `*.AppImage`), and commit it as the baseline on `main`.
+4. Branch per `git-workflow.md` (`chore/standardize-governance`), copy `templates/AGENTS.md.template` to `AGENTS.md` (~30 lines), and add any project-specific `.agents/rules/` or `.agents/skills/`.
+
 ## Syncing Across Machines
-After updating rules on one machine (`git push`), run `git pull` in `agent-governance` on your other machines (`toniabomserv`, `nobara-1`, CachyOS laptop) to sync immediately.
+After updating rules on one machine (`git push`), run `git pull` in `agent-governance` on your other machines (`toniabomserv`, `nobara-1`, CachyOS laptop, `steamdeck`) and re-run `./install_global_rules.sh` if new rule files were added.

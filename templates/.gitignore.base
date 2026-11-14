@@ -1,0 +1,36 @@
+# Secrets & SSH
+.ssh/
+.env
+.env.*
+**/.env
+!.env.example
+*.key
+
+# Databases & Logs
+*.sqlite
+*.sqlite-*
+*.db
+*.log
+
+# Backups, Scratch & Temp Files
+*.bak
+*.tmp.py
+*.tar.gz
+scratch/
+.agents/teamwork/
+**/local_cache/
+staging/
+library/
+/bin/
+*.AppImage
+
+# Python & Test Artifacts
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# OS Artifacts
+.DS_Store
+Thumbs.db

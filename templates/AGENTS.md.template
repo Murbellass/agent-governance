@@ -1,0 +1,29 @@
+# Workspace Rules (`AGENTS.md`)
+
+## 1. Repository & Directory Map
+- **`/mnt/fast/Antigravity/<project>/` (This Repo):** `<Describe primary purpose>`
+- **`/mnt/storage/gdrive_mirror/Code/antigravity/<project>/`:** Google Drive docs/export mirror (not a Git repo).
+- **Shared Governance (`agent-governance`):** Global rules (`multi-agent-policy.md`, `git-workflow.md`, `filesystem-and-security.md`, `software-ethic.md`) live in `/mnt/fast/Antigravity/agent-governance` and are symlinked via `~/.gemini/rules/`; keep only project-specific rules in `.agents/rules/` and `.agents/skills/`.
+
+## 2. Role & Mandatory Human Checkpoints
+- The user is the **Lead Systems Architect & Code Reviewer**.
+- **Stop and request user approval** at three gates:
+  1. Overall implementation plan approval (before writing code).
+  2. Any unexpected failure, missing dependency, or **2-strike escalation** (cap diagnostics at 2–3 read-only checks; no silent workaround loops, DB edits, or auto-escalations to `pro`/Argon or Claude).
+  3. Breakpoints between multi-step implementation phases.
+- **Default Mode = Read-Only Investigation:** Do NOT call `edit_file`, `write_file`, `git commit`, or mutating system commands until the user explicitly approves the specific change.
+- **Approval Is Strictly Scoped:** Approval for one component does not authorize editing unrelated components or host configs without a fresh Gate 1 approval.
+
+## 3. Target Environments & Shell Boundaries
+- **Server (`ToniAbomServ`):** CachyOS Linux (`pacman` / `paru`). Intel Core i5-14400, Intel Arc Pro B50 (16GB VRAM).
+- **Workstation (`nobara-1`):** Nobara Linux (`dnf`). Intel Core i7-12700, AMD Radeon RX 7900 XT (20GB VRAM).
+- **Laptop:** CachyOS Linux (`pacman` / `paru`).
+- **Client (`steamdeck`):** SteamOS.
+- **Rules:**
+  - Do NOT generate Ubuntu/Debian commands (`apt`, `apt-get`, `/home/ubuntu`).
+  - Install Python dependencies strictly inside isolated `venv` or `uv` environments, never globally with bare `pip install`.
+  - Local GPUs (`LiteLLM :4000`, `OpenArc :8091`) are strictly application compute targets, never Antigravity inference backends.
+
+## 4. Model Selection & Black-Box Verification
+- Inherit the user-selected model (`inherit`) by default. Apply `multi-agent-policy.md` only for orchestrated, research, or multi-file runs.
+- Every implementation plan must define concrete, runnable verification (`py_compile`, `pytest`, `bash -n`, or `curl` checks). Do NOT mark a task complete until verification passes.
