@@ -8,7 +8,7 @@ Shared Antigravity governance rules and project templates synced across `toniabo
 
 ## Setup on a Machine
 ```bash
-git clone <YOUR_GITHUB_REPO_URL> /mnt/fast/Antigravity/agent-governance
+git clone https://github.com/Murbellass/agent-governance.git /mnt/fast/Antigravity/agent-governance
 mkdir -p ~/.gemini/rules
 ln -sf /mnt/fast/Antigravity/agent-governance/global/rules/multi-agent-policy.md ~/.gemini/rules/multi-agent-policy.md
 ln -sf /mnt/fast/Antigravity/agent-governance/global/rules/git-workflow.md ~/.gemini/rules/git-workflow.md
