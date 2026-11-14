@@ -1,0 +1,25 @@
+# Workspace Rules (`AGENTS.md`)
+
+## 1. Repository & Directory Map
+- **This Repo:** `<Describe primary purpose>`
+- **Shared Governance (`agent-governance`):** Global rules (`multi-agent-policy.md`, `git-workflow.md`) live in `agent-governance` and are symlinked via `~/.gemini/rules/`; keep only project-specific rules here.
+
+## 2. Role & Mandatory Human Checkpoints
+- The user is the **Lead Systems Architect & Code Reviewer**.
+- **Stop and request user approval** at three gates:
+  1. Overall implementation plan approval (before writing code).
+  2. Any unexpected failure, missing dependency, or **2-strike escalation** (cap diagnostics at 2–3 read-only checks; no silent workaround loops, DB edits, or auto-escalations to `pro`/Argon or Claude).
+  3. Breakpoints between multi-step implementation phases.
+
+## 3. Target Environments & Shell Boundaries
+- **Server (`toniabomserv`):** CachyOS Linux (`pacman` / `paru`). Intel Core i5-14400, Intel Arc Pro B50 (16GB VRAM).
+- **Workstation (`nobara-1`):** Nobara Linux (`dnf`). Intel Core i7-12700, AMD Radeon RX 7900 XT (20GB VRAM).
+- **Laptop:** CachyOS Linux (`pacman` / `paru`).
+- **Client (`steamdeck`):** SteamOS.
+- **Rules:**
+  - Do NOT generate Ubuntu/Debian commands (`apt`, `apt-get`, `/home/ubuntu`).
+  - Install Python dependencies strictly inside isolated `venv` or `uv` environments, never globally with bare `pip install`.
+
+## 4. Model Selection & Black-Box Verification
+- Inherit the user-selected model (`inherit`) by default. Apply `multi-agent-policy.md` only for orchestrated, research, or multi-file runs.
+- Every implementation plan must define concrete, runnable verification (`py_compile`, `pytest`, or `curl` checks). Do NOT mark a task complete until verification passes.
