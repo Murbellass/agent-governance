@@ -17,6 +17,7 @@ description: Git branching, worktree isolation, commit hygiene, and rollback pro
 - Inspect `git status` and `git diff` before every commit to confirm zero out-of-scope edits and zero plaintext credentials.
 - Stage only files explicitly listed in the task scope (`git add <file1> <file2>`). Never run `git add .` or `git add -A`.
 - Leave untracked scratch/probe scripts unstaged and clean up temporary probe files before final handoff.
+- Antigravity worktree `.git` pointers reference the parent repo (often outside standard sandbox boundaries); when a repo uses Git submodules, commit the submodule before updating and committing the parent gitlink.
 
 ## 3. Failure Recovery & Two-Stage Teardown
 - If a modification breaks tests, discard tracked edits with `git restore <file>` rather than stacking speculative patches.
