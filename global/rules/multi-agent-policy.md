@@ -30,10 +30,14 @@ Governs multi-agent runs, deep web research, and multi-file/Docker/SQLite change
 - **Heavy Review (> 300 lines or async concurrency):** Use **Neon (High/Extra)** (`inherit` from Neon parent), or ask the user to approve/switch to **Argon (Med/High)** (Pool B) for cross-model verification and to conserve Pool A weekly quota.
 
 ## 3. 4-Step Execution Lifecycle & Dispatch Contract
+**Orchestrator-Only Boundary (Neon / Argon Parent Sessions):**
+- When running a multi-step or multi-file task, the Lead Orchestrator operates strictly as a **planning, dispatch, and synthesis layer**.
+- **Do NOT** run exploratory searches (`find`, `grep`, multi-file `read_file`, schema/cache scraping) or write/edit project/config files (`write_file`, `edit_file`) directly in parent context. Delegate all discovery to **`flash_lite` Scouts** and all code/config writes to **`flash` Builders**.
+- Permitted direct parent actions: user Q&A, plan/artifact updates (`SPEC.md` / plan `.md`), git branch creation/status checks, and final synthesis/handoff.
 1. **Scout (`flash_lite`, read-only):** Gather exact file paths, line ranges, and risks. Never dump raw `.env` values or > 1 MB logs.
 2. **User Gate (Planning & `SPEC.md` Review):** Stop after Scout report, confirm verification target (if no tests exist yet, define `py_compile`, `bash -n`, `curl`, or a new test file), and—whenever the Orchestrator creates or edits a `SPEC.md` (from `agent-governance/templates/SPEC.md`)—prompt the user to review and approve it before dispatching Builders.
 3. **Build (`flash` / `builder`):** Implement on a feature branch or `../worktrees/<slug>` (or `/mnt/fast/worktrees/<slug>` on `toniabomserv`) per `git-workflow.md`. Never use `inherit` on Builders; keep parent orchestrator context lean.
-4. **Review & Verify:** Run Adversarial Review (if non-trivial) + `py_compile`/`pytest`/`verify_stack.sh`, and clean up any temporary `SPEC.md` before final commit handoff.
+4. **Review & Verify:** Dispatch a fresh-context Adversarial Reviewer (explicitly granting it **`flash_lite` Scout** access for read-only lookups to conserve parent-tier quota) + run `py_compile`/`pytest`/`verify_stack.sh`. **Halt and report any review findings to the user** before applying fixes or advancing phases, and clean up any temporary `SPEC.md` before final commit handoff.
 
 **Parent → Subagent Dispatch Contract:** Every `invoke_subagent` prompt must state:
 - **Exact File Scope:** Read-only paths for Scouts; explicit **non-overlapping** write-allowed files for Builders (halt & report if out-of-scope edits are needed).
