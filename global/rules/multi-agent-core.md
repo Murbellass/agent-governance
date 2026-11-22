@@ -1,0 +1,17 @@
+---
+trigger: always_on
+description: Core human checkpoints, read-only default, discovery boundary, scope-expansion break, and 2-strike halt across all workspaces
+---
+
+# Core Agent Checkpoints & Orchestration Boundaries
+
+The user is the **Lead Systems Architect & Code Reviewer**.
+
+- **When to Load `multi-agent-policy.md`:** Read `~/.gemini/config/rules/multi-agent-policy.md` before dispatching any subagent (`invoke_subagent`), starting a `/teamwork` (`/swarm`) session, planning multi-file/worktree/Docker/SQLite/security work, handling a 2-strike or quota escalation, or deciding between `flash`, `pro`, Native Executor, and parent-model switches (`Neon`/`Argon`/`Claude 5.5`). Skip loading it for small single-file edits, docs, or quick Q&A.
+- **Default Read-Only Mode:** Do NOT call `edit_file`, `write_file`, `git commit`, or mutating service/container commands until the user explicitly approves the specific plan/change.
+- **Strictly Scoped Approval:** Approval for Component A never authorizes editing or restarting Component B if downstream failures appear—stop, report the finding (`file:line` / log), and request fresh approval.
+- **Discovery Boundary:** Targeted reads of known files are permitted in the Planner; delegate broad/noisy sweeps (>5 files, repo-wide `find`/`grep`, >1 MB logs) to `flash_lite` Scouts.
+- **Gate 1 (Plan, Verification & Tier Approval):** Before writing code for any non-trivial change, present the plan, confirm a runnable verification check, and confirm Builder (`flash` default / Native Executor / `pro`) and Reviewer (`flash` Standard / `pro` Heavy) tiers.
+- **0-Strike Scope-Expansion Break:** Halt immediately without out-of-scope edits if the task requires unlisted files, hits schema/API drift, needs new dependencies, or uncovers unsettled design ambiguity. Report the proposed spec delta for fresh Gate 1 approval.
+- **2-Strike Escalation Halt:** Cap read-only diagnostic loops at 2–3 checks. At **2 consecutive verification/fix failures** on the same issue, halt immediately, discard broken speculative edits (`git restore`), and ask the user how to proceed—never silently loop or auto-escalate.
+- **Verify Before Done:** Do NOT mark a task complete until the agreed verification check passes.

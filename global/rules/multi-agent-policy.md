@@ -5,6 +5,8 @@ description: "Multi-agent orchestration, native Orchestrator alignment, model ro
 
 # Multi-Agent Orchestration & Model Policy
 
+> *Baseline gates and checkpoints live in `multi-agent-core.md` (`always_on`); this file (`model_decision`) provides the full model-routing matrix, dispatch contract, Adversarial Reviewer tiers, and quota fallback rules.*
+
 Governs multi-agent runs, native Orchestrator sessions, deep web research, and multi-file/Docker/SQLite changes. For single-file edits, small fixes, docs, or quick Q&A (especially on standalone **Gemini 4 Hydrogen**), work directly without heavy subagent ceremony.
 
 ## 1. Model Routing & Quota-Efficiency Matrix
@@ -71,3 +73,9 @@ A Builder or Executor must **halt immediately without making out-of-scope edits*
   1. Step down within the Gemini Pool (`Neon (Extra/High)` → `Neon (Med/Low)` → `Hydrogen (High/Med)` → `3.8 Flash (Med)`),
   2. Switch to an alternate pool (e.g., Partner Pool **Claude 5.5**) or user-approved **Argon** (checking `/usage` first since Argon may also draw from the Gemini Pool), or
   3. Wait for the next 5h/weekly quota reset / use purchased AI credits.
+
+## 5. `/teamwork` (`/swarm`) Governance Addendum
+- **When to Use:** Reserve `/teamwork` (`/swarm`) for large, genuinely parallelizable projects (4+ independent files/modules or cross-repo sweeps). Use **Orchestrator (Neon / Argon)** + `invoke_subagent` (`flash`/`pro`) for 1–3 sequential or tightly coupled streams.
+- **Gate 1 Before Spawning Writers:** Do NOT call `swarm{action:"add"}` for `workspace:"share"`/`"branch"` authors until the user approves the plan, verification target, non-overlapping file ownership, and worker/verifier model assignments at Gate 1.
+- **Explicit Per-Worker Model Selection (Quota Guardrail):** Because `swarm` defaults every worker (plus `narrator`/`monitor`) to the coordinator's own model, call `swarm{action:"models"}` and confirm explicit `model` overrides at Gate 1 (e.g., **Neon** coordinator/verifier + **Hydrogen** or **3.8 Flash** builders) rather than defaulting N workers onto **Neon** or **Argon**.
+- **Workspaces vs. `git worktree`:** Ensure the parent repo is already on a feature branch (`git checkout -b <feat|fix>/<slug>`, per `git-workflow.md`) *before* spawning any `workspace:"share"`/`"branch"` workers—never start a `/swarm` on `main`. During a `/swarm`, use `swarm`'s built-in `workspace:"share"` (or `"branch"`) for parallel authors instead of manual `git worktree add`, and keep read-only scouts/verifiers on `inherit`. Have authors commit in their workspace and merge/cherry-pick their changes into your feature-branch working copy *before* calling `swarm{action:"kill"}` (which deletes the `share`/`branch` workspace).

@@ -3,16 +3,11 @@
 ## 1. Repository & Directory Map
 - **`<path/to/project>/` (This Repo):** `<Describe primary purpose>` *(e.g., `/mnt/fast/Antigravity/<project>/` on `toniabomserv`, `~/Antigravity/<project>/` on `nobara-1` / laptop)*
 - **`/mnt/storage/gdrive_mirror/Code/antigravity/<project>/`:** Google Drive docs/export mirror (not a Git repo).
-- **Shared Governance (`agent-governance`):** Global rules (`multi-agent-policy.md`, `git-workflow.md`, `filesystem-and-security.md`, `software-ethic.md`) live in `agent-governance` and are symlinked via `~/.gemini/config/rules/`; keep only project-specific rules in `.agents/rules/` and `.agents/skills/`.
+- **Shared Governance (`agent-governance`):** Global rules (`multi-agent-core.md`, `multi-agent-policy.md`, `git-workflow.md`, `filesystem-and-security.md`, `software-ethic.md`) live in `agent-governance` and are symlinked via `~/.gemini/config/rules/`; keep only project-specific rules in `.agents/rules/` and `.agents/skills/`.
 
-## 2. Role & Mandatory Human Checkpoints
-- The user is the **Lead Systems Architect & Code Reviewer**.
-- **Stop and request user approval** at three gates:
-  1. Overall implementation plan approval (before writing code).
-  2. Any unexpected failure, missing dependency, or **2-strike escalation** (cap diagnostics at 2–3 read-only checks; no silent workaround loops, DB edits, or auto-escalations to `pro`/Argon or Claude).
-  3. Breakpoints between multi-step implementation phases.
-- **Default Mode = Read-Only Investigation:** Do NOT call `edit_file`, `write_file`, `git commit`, or mutating system commands until the user explicitly approves the specific change.
-- **Approval Is Strictly Scoped:** Approval for one component does not authorize editing unrelated components or host configs without a fresh Gate 1 approval.
+## 2. Governance Pointer
+- **`~/.gemini/config/rules/multi-agent-core.md` (`always_on`):** Universal human checkpoints (Gate 1), default read-only mode, strictly scoped approval, discovery boundary, 0-strike scope-expansion break, and 2-strike halt.
+- **`~/.gemini/config/rules/multi-agent-policy.md` (`model_decision`):** Model/subagent routing matrix, dispatch contract, Adversarial Reviewer tiers, and quota fallback rules.
 
 ## 3. Target Environments & Shell Boundaries
 - **Server (`toniabomserv`):** CachyOS Linux (`pacman` / `paru`). Intel Core i5-14400, Intel Arc Pro B50 (16GB VRAM).
@@ -24,6 +19,6 @@
   - Install Python dependencies strictly inside isolated `venv` or `uv` environments, never globally with bare `pip install`.
   - Local GPUs (`LiteLLM :4000`, `OpenArc :8091`) are strictly application compute targets, never Antigravity inference backends.
 
-## 4. Model Selection & Black-Box Verification
-- Respect the user-selected model/orchestrator (**Orchestrator (Neon)** for multi-file/complex work; standalone **Hydrogen** for smaller edits and research). Default Builder is `flash` unless escalated per `multi-agent-policy.md`.
-- Every implementation plan must define concrete, runnable verification (`py_compile`, `pytest`, `bash -n`, or `curl` checks). Do NOT mark a task complete until verification passes.
+## 4. Repo-Specific Verification & Test Invariants
+- **Verification Commands:** `<List runnable project checks, e.g., pytest, bash -n, verify_stack.sh, curl health checks>`
+- **Project Test Invariants:** `<List repo-specific test rules, e.g., dummy secrets in conftest.py, behavioral/structural invariants>`
