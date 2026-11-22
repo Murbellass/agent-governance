@@ -1,5 +1,5 @@
 ---
-trigger: model_decision
+trigger: always_on
 description: Git branching, worktree isolation, commit hygiene, and rollback procedures
 ---
 
