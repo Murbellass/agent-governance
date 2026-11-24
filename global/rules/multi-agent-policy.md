@@ -10,20 +10,20 @@ description: "Multi-agent orchestration, native Orchestrator alignment, model ro
 ## 1. Model Routing & Quota-Efficiency Matrix
 
 > **Quota Pools (`/usage` or Settings → Models & Quota):**
-> - **Gemini Pool (shared 5h + weekly):** **3.8 Flash**, **Hydrogen**, **Neon**; **Argon** also draws on its own stricter weekly cap *and* impacts the shared Gemini baseline pool.
-> - **Partner Pool (separate 5h + weekly):** **Claude Sonnet/Opus 5.5**.
+> - **Gemini Models (shared 5h + weekly):** **Hydrogen**, **Neon**, **Carbon**.
+> - **Claude and GPT models (separate 5h + weekly):** **Claude Sonnet/Opus 5.5**.
 >
-> **Subagent Tool Constraint:** `invoke_subagent` accepts only `flash_lite | flash | pro | inherit` (`flash` = default Builder/Std Reviewer; `pro` = escalated Builder/Heavy Reviewer). `inherit` copies the **currently active** phase model (under Native Orchestrator Execution, that is **Hydrogen**, not Neon/Argon). Break for a parent-selector switch whenever an exact model/pool (**Neon (`High`/`Extra`)**, **Argon**, **Claude 5.5**) is required.
+> **Subagent Tool Constraint:** `invoke_subagent` accepts only `flash_lite | flash | pro | inherit` (`flash` = default Builder/Std Reviewer; `pro` = escalated Builder/Heavy Reviewer). `inherit` copies the **currently active** phase model (under Native Orchestrator Execution, that is **Hydrogen**, not Neon/Carbon). Break for a parent-selector switch whenever an exact model/pool (**Neon (`High`/`Extra`)**, **Carbon**, **Claude 5.5**) is required.
 
 | Task Type | Primary Model | Subagent `Model` | When to Use |
 | :--- | :--- | :--- | :--- |
-| **Grep, indexing, log/transcript parsing** | **3.8 Flash / Hydrogen (Low)** | `flash_lite` | Fast, near-zero Gemini Pool cost; keeps noisy sweeps out of main context. |
+| **Grep, indexing, log/transcript parsing** | **Hydrogen (Low)** | `flash_lite` | Fast, near-zero Gemini Models pool cost; keeps noisy sweeps out of main context. |
 | **Doc review, boundary scouting, web research** | **Hydrogen (Low / Med)** | `flash_lite` / `flash` | Single-pass synthesis on `compose.yml`, `.sh`, docs, and web results. |
-| **Lead Orchestrator (Dual Default)** | **Hydrogen (Low–Med)** or **Orchestrator (Neon/Argon)** | `— (Parent)` | **Standalone Hydrogen** for small/single-service edits, docs, Q&A; **Orchestrator (Neon/Argon)** for multi-file planning, async/Docker/SQLite coordination, diff synthesis. Run `/compact` between tasks. |
+| **Lead Orchestrator (Dual Default)** | **Hydrogen (Low–Med)** or **Orchestrator (Neon / Carbon)** | `— (Parent)` | **Standalone Hydrogen** for small/single-service edits, docs, Q&A; **Orchestrator (Neon)** for multi-file planning, async/Docker/SQLite coordination, diff synthesis (reserve **Carbon** for long-horizon/high-ambiguity refactors). Run `/compact` between tasks. |
 | **Builders** | **`flash` (Default)** / Orchestrator plan-routed | **`flash`** / **`pro`** / Native Executor | Gate 1 selects `flash` (default), Native Hydrogen Executor (1–3 file lean edits), or `pro` (complex async/SQLite/auth/multi-file). |
-| **Architecture & Deep Reasoning *(Non-Builder)*** | **Neon (`High`/`Extra`)** or **Argon (`Med`/`High`)** | Parent switch | Upfront design/audit: greenfield protocol/SQLite schema, Systems Arch, Deep Security threat modeling, or `> 512K` context. Prefer **Neon**; **Argon** for second opinion/`> 512K`. |
-| **Code Review** | **Orchestrator (Neon / Argon)** | **`flash`** (Std) / **`pro`** (Heavy) | Fresh-context Adversarial Review (Section 2). Parent switch for **Argon** or **Claude 5.5**. |
-| **Surgical regex/parser, crypto (`vouch.md`)** | **Claude Sonnet / Opus 5.5** | Parent switch | Partner Pool; opt-in only when requested by the user. |
+| **Architecture & Deep Reasoning *(Non-Builder)*** | **Neon (`High`/`Extra`)** or **Carbon (`Med`/`High`)** | Parent switch | Upfront design/audit: greenfield protocol/SQLite schema, Systems Arch, Deep Security threat modeling, or `> 512K` context. Prefer **Neon** as everyday heavy default; **Carbon** for high-stakes threat modeling, gnarly concurrency, or second opinion. |
+| **Code Review** | **Orchestrator (Neon / Carbon)** | **`flash`** (Std) / **`pro`** (Heavy) | Fresh-context Adversarial Review (Section 2). Parent switch for **Carbon** or **Claude 5.5**. |
+| **Surgical regex/parser, crypto (`vouch.md`)** | **Claude Sonnet / Opus 5.5** | Parent switch | Claude and GPT models pool; opt-in only when requested by the user. |
 
 ## 2. Adversarial Reviewer Rules
 - **Skip Review:** Docs-only edits, `.gitignore` updates, or single-file mechanical fixes passing `py_compile`/`pytest`/`verify_stack.sh`.
@@ -33,12 +33,12 @@ description: "Multi-agent orchestration, native Orchestrator alignment, model ro
 
 ## 3. 4-Step Execution Lifecycle, Builder Gates & Dispatch Contract
 **Boundaries:**
-- **Write:** Under **Native Orchestrator**, Planning is read-only; Execution uses `flash`/`pro` Builders (default) or Native Hydrogen Executor (if Gate 1-approved). Under **standalone Neon/Argon**, never edit code/config directly (design docs/`SPEC.md` only); delegate to `flash`/`pro` Builders. Under **standalone Hydrogen**, direct targeted edits are permitted for small/single-service tasks.
+- **Write:** Under **Native Orchestrator**, Planning is read-only; Execution uses `flash`/`pro` Builders (default) or Native Hydrogen Executor (if Gate 1-approved). Under **standalone Neon/Carbon**, never edit code/config directly (design docs/`SPEC.md` only); delegate to `flash`/`pro` Builders. Under **standalone Hydrogen**, direct targeted edits are permitted for small/single-service tasks.
 - **Discovery & Parent Actions:** Targeted reads of known files/lines are permitted in Planner; delegate broad/noisy sweeps (`> 5` files, repo-wide `find`/`grep`, schema/cache scraping, `> 1 MB` logs, multi-source web) to `flash_lite` Scouts (or `flash` for synthesis). Parent handles Q&A, plan/`SPEC.md` updates, git branch/status checks, and final synthesis.
 
 1. **Scout (`flash_lite`, read-only — when broad):** Gather exact `file:line` targets and risks; never dump `.env` or `> 1 MB` logs.
 2. **User Gate 1 (Plan, Complexity, Verification & Tiers):** Before handing off to execution or dispatching Builders for any non-trivial change:
-   - **Architecture Pre-Check:** If the task matches **Architecture & Deep Reasoning** (Section 1) and the session is not already standalone **Neon (`High`/`Extra`)** or **Argon**, recommend a parent-selector switch before locking a plan.
+   - **Architecture Pre-Check:** If the task matches **Architecture & Deep Reasoning** (Section 1) and the session is not already standalone **Neon (`High`/`Extra`)** or **Carbon**, recommend a parent-selector switch before locking a plan.
    - Present the plan + runnable verification (`py_compile`, `bash -n`, `pytest`, `curl`, or `verify_stack.sh`).
    - **Complexity & Bloat Check:** Per `multi-agent-core.md` (`≤ 2` files, `< 100` net LOC, `0` new moving parts → 1-line footprint; otherwise **Footprint**, **Complexity/YAGNI** [flag single-caller abstractions, speculative knobs, or re-inventing stdlib/Compose/host features], and **Leaner Alternative**).
    - **Optional `SPEC.md`:** Create from `agent-governance/templates/SPEC.md` only for multi-file, parallel worktree, or high-risk schema/infra tasks; bundle into Gate 1.
@@ -66,5 +66,5 @@ Halt immediately without out-of-scope edits whenever a Builder/Executor hits:
 - **What Counts as a Strike:**
   - *1 Strike:* (a) Failed verification after an attempted fix; (b) consecutive failure on same edit/build/runtime blocker; (c) Reviewer flags blocking defect and fix fails re-check; (d) Orchestrator Executor bounces to Planner, Planner revises, and Executor fails again on same task. (2 consecutive = **2 strikes**.)
   - *Not a Strike:* Clean Scope-Expansion Breaks, initial TDD red→green failing tests, or read-only checks (max 2–3 per `multi-agent-core.md`).
-- **2-Strike Gate:** At **2 consecutive strikes**, **halt** per `multi-agent-core.md`, `git restore <file>`, report (1) failure summary, (2) model/phase + strike count, (3) options (`flash` → `pro` / Native Executor / parent switch to **Neon**, **Argon**, or **Claude 5.5** / revise spec / pause), and **wait for user choice**.
-- **Quota Fallback:** Notify user before fallback (suggest `/usage`): (1) step down Gemini Pool (`Neon (Extra/High)` → `Neon (Med/Low)` → `Hydrogen (High/Med)` → `3.8 Flash (Med)`), (2) switch to **Claude 5.5** or approved **Argon**, or (3) wait for reset.
+- **2-Strike Gate:** At **2 consecutive strikes**, **halt** per `multi-agent-core.md`, `git restore <file>`, report (1) failure summary, (2) model/phase + strike count, (3) options (`flash` → `pro` / Native Executor / parent switch to **Neon**, **Carbon**, or **Claude 5.5** / revise spec / pause), and **wait for user choice**.
+- **Quota Fallback:** Notify user before fallback (suggest `/usage`): (1) step down Gemini Models pool (**Carbon** → **Neon (`Extra`/`High`)** → **Neon (`Med`/`Low`)** → **Hydrogen (`High`/`Med`/`Low`)**), (2) switch to **Claude 5.5** (Claude and GPT models pool), or (3) wait for reset.
