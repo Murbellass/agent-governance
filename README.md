@@ -3,7 +3,7 @@
 Shared Antigravity governance rules and project templates synced across `toniabomserv`, `nobara-1`, CachyOS laptop, and `steamdeck`.
 
 ## Structure
-- `global/rules/` — Symlinked into `~/.gemini/config/rules/` on each machine (`multi-agent-core.md`, `multi-agent-policy.md`, `git-workflow.md`, `filesystem-and-security.md`, `software-ethic.md`). Shared automatically by both Antigravity App (AppImage) and Antigravity CLI (`agy`).
+- `global/rules/` — Symlinked into `~/.gemini/config/rules/` on each machine (`multi-agent-core.md`, `multi-agent-policy.md`, `swarm-policy.md`, `git-workflow.md`, `filesystem-and-security.md`, `software-ethic.md`). Shared automatically by both Antigravity App (AppImage) and Antigravity CLI (`agy`).
 - `templates/` — Starting templates for new repositories (`AGENTS.md.template`, `.gitignore.base`, `SPEC.md`).
 - `install_global_rules.sh` — Idempotent script to symlink all `global/rules/*.md` into `~/.gemini/config/rules/` (and clean up legacy `~/.gemini/rules/` symlinks).
 

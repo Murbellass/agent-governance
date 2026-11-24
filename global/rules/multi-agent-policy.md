@@ -29,7 +29,8 @@ description: "Multi-agent orchestration, native Orchestrator alignment, model ro
 - **Skip Review:** Docs-only edits, `.gitignore` updates, or single-file mechanical fixes passing `py_compile`/`pytest`/`verify_stack.sh`.
 - **Fresh-Context Requirement:** Native Orchestrator's in-thread review shares planner/executor history and does **not** replace a fresh-context Reviewer on non-trivial diffs.
 - **Tiers:** **Standard (`< 300` lines)** → fresh `flash` subagent. **Heavy (`> 300` lines, concurrency, or security-sensitive)** → fresh `pro` subagent (Gate 1-approved or post-build escalation).
-- **YAGNI & Bloat Check:** Flag unnecessary abstractions, dead code, speculative knobs, or complexity drift beyond the Gate 1 footprint alongside correctness and security.
+- **YAGNI & Bloat Check:** Flag unnecessary abstractions, dead code, speculative knobs, or complexity drift beyond the Gate 1 footprint alongside correctness and security; surface strictly leaner designs prominently rather than as buried nits.
+- **Test Refactor / Pruning Audit:** When reviewing test cleanups, audit every removed `assert` / `raises` line in the diff for 1-to-1 invariant preservation and verify a before/after production coverage diff (stdlib `trace` if `coverage` is absent)—passing `pytest` alone is insufficient.
 
 ## 3. 4-Step Execution Lifecycle, Builder Gates & Dispatch Contract
 **Boundaries:**
@@ -37,10 +38,11 @@ description: "Multi-agent orchestration, native Orchestrator alignment, model ro
 - **Discovery & Parent Actions:** Targeted reads of known files/lines are permitted in Planner; delegate broad/noisy sweeps (`> 5` files, repo-wide `find`/`grep`, schema/cache scraping, `> 1 MB` logs, multi-source web) to `flash_lite` Scouts (or `flash` for synthesis). Parent handles Q&A, plan/`SPEC.md` updates, git branch/status checks, and final synthesis.
 
 1. **Scout (`flash_lite`, read-only — when broad):** Gather exact `file:line` targets and risks; never dump `.env` or `> 1 MB` logs.
+   - *Large Audits (`> 5K` LOC):* Run a 0-token deterministic pre-filter (`ast`/`grep`/`wc`) before sharding across parallel `flash_lite` Scouts. Never act on a `flash_lite` recommendation to delete security, hardening, or contract tests without a targeted parent/higher-tier read first.
 2. **User Gate 1 (Plan, Complexity, Verification & Tiers):** Before handing off to execution or dispatching Builders for any non-trivial change:
    - **Architecture Pre-Check:** If the task matches **Architecture & Deep Reasoning** (Section 1) and the session is not already standalone **Neon (`High`/`Extra`)** or **Carbon**, recommend a parent-selector switch before locking a plan.
    - Present the plan + runnable verification (`py_compile`, `bash -n`, `pytest`, `curl`, or `verify_stack.sh`).
-   - **Complexity & Bloat Check:** Per `multi-agent-core.md` (`≤ 2` files, `< 100` net LOC, `0` new moving parts → 1-line footprint; otherwise **Footprint**, **Complexity/YAGNI** [flag single-caller abstractions, speculative knobs, or re-inventing stdlib/Compose/host features], and **Leaner Alternative**).
+   - **Complexity & Bloat Check:** Per `multi-agent-core.md` (`≤ 2` files, `< 100` net LOC, `0` new moving parts → 1-line footprint; otherwise **Footprint**, **Complexity/YAGNI** [flag single-caller abstractions, speculative knobs, or re-inventing stdlib/Compose/host features], and **Leaner Alternative**—lead with it prominently in Gate 1 when strictly better).
    - **Optional `SPEC.md`:** Create from `agent-governance/templates/SPEC.md` only for multi-file, parallel worktree, or high-risk schema/infra tasks; bundle into Gate 1.
    - Confirm **Builder** (`flash` default, Native Hydrogen Executor, or `pro`) and **Reviewer** (`flash` Standard vs. `pro` Heavy) tiers, then **stop and wait for explicit approval** *(skip only for trivial already-approved follow-ups or explicit immediate-execution authorization)*.
 3. **Build (`flash` Default or Approved Tier):** Feature branch or NVMe worktree (`git worktree add ../worktrees/<slug> -b <feat|fix>/<slug>`, or `/mnt/fast/worktrees/<slug>` on `toniabomserv`) with non-overlapping write scopes; never double-spawn `flash` when Native Hydrogen Executor is selected.
