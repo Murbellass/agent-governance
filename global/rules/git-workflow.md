@@ -7,8 +7,8 @@ description: Git branching, worktree isolation, handoff, and rollback procedures
 
 ## 1. Branch & Worktree Creation
 - Never modify tracked files directly on `main`.
-- **Gate 1:** Check `git status -sb`, `git branch`, and `git submodule status`; warn if not on `main`, if uncommitted/untracked files or dirty submodules exist, or if unrelated local branches are present, and propose branching `<feat|fix>/<short-slug>` from `main` (plus isolated NVMe worktree paths if parallel per `multi-agent-policy.md`) for approval.
-- Create single-agent branches from `main` with `git switch -c <feat|fix>/<short-slug> main`.
+- **Gate 1:** Check `git status -sb`, `git branch`, and `git submodule status`; warn if not on `main`, if uncommitted/untracked files or dirty submodules exist, or if unrelated local branches are present, and propose branching `<feat|fix|refactor>/<short-slug>` from `main` (plus isolated NVMe worktree paths if parallel per `multi-agent-policy.md`) for approval.
+- Create single-agent branches from `main` with `git switch -c <feat|fix|refactor>/<short-slug> main`.
 
 ## 2. Agent Scope & Hygiene
 - Agents only create branches/worktrees, inspect `git status` and `git diff`, and discard broken tracked edits with `git restore <file>`.

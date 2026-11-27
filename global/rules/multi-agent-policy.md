@@ -28,7 +28,7 @@ description: "Multi-agent orchestration, native Orchestrator alignment, model ro
 ## 2. Adversarial Reviewer Rules
 - **Skip Review:** Docs-only edits, `.gitignore` updates, or single-file mechanical fixes passing `py_compile`/`pytest`/`verify_stack.sh`.
 - **Fresh-Context Requirement:** Native Orchestrator's in-thread review shares planner/executor history and does **not** replace a fresh-context Reviewer on non-trivial diffs.
-- **Tiers:** **Standard (`< 300` lines)** → fresh `flash` subagent. **Heavy (`> 300` lines, concurrency, or security-sensitive)** → fresh `pro` subagent (Gate 1-approved or post-build escalation).
+- **Tiers:** **Standard (`< 300` lines)** → fresh `flash` subagent. **Heavy (`> 300` lines, concurrency, or security-sensitive)** → fresh `pro` subagent (Gate 1-approved or post-build escalation). *(Pure mechanical splits/moves with no concurrency, state, security, or contract changes may use Standard `flash` review per `refactoring-policy.md`.)*
 - **YAGNI & Bloat Check:** Flag unnecessary abstractions, dead code, speculative knobs, or complexity drift beyond the Gate 1 footprint alongside correctness and security; surface strictly leaner designs prominently rather than as buried nits.
 - **Test Refactor / Pruning Audit:** When reviewing test cleanups, audit every removed `assert` / `raises` line in the diff for 1-to-1 invariant preservation and verify a before/after production coverage diff (stdlib `trace` if `coverage` is absent)—passing `pytest` alone is insufficient.
 
