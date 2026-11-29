@@ -1,5 +1,10 @@
 # Workspace Rules (`AGENTS.md`)
 
+## Ideal State
+We are never "done," but every change should move this project closer to this state—and never away from it:
+- **<Experience / Outcome Pillar 1>:** `<What living with or using this system feels like—never a feature checklist or implementation spec.>`
+- **<Experience / Outcome Pillar 2>:** `<Enduring qualities (e.g., sovereignty, resilience, adaptability, clarity) that guide trade-offs.>`
+
 ## 1. Repository & Directory Map
 - **`<path/to/project>/` (This Repo):** `<Describe primary purpose>` *(e.g., `/mnt/fast/Antigravity/<project>/` on `toniabomserv`, `~/Antigravity/<project>/` on `nobara-1` / laptop)*
 - **`/mnt/storage/gdrive_mirror/Code/antigravity/<project>/`:** Google Drive docs/export mirror (not a Git repo).

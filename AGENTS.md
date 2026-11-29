@@ -2,6 +2,20 @@
 
 Authoring defaults for maintaining shared global rules (`global/rules/`) and project templates (`templates/`) in `agent-governance`.
 
+## Ideal State
+We are never "done," but every rule and template should move our human–AI collaboration closer to this state—and never away from it:
+
+- **Aligned Without Being Unfettered:** Agents consistently pull toward the project's long-term vision while staying firmly bounded by human intent, clear checkpoints, and honest uncertainty—never overreaching, guessing silently, or mistaking capability for authority.
+- **Effortless, Earned Guardrails:** Guidance feels lightweight, clear, and proportional to real risk. Every constraint earns its keep by preventing actual failure modes rather than adding ceremony or noise.
+- **Human Sovereignty & Understanding:** The human architect always retains full ownership, situational awareness, and final judgment—never waking up to mysterious complexity, lost context, or systems they can no longer reason about.
+- **Co-Evolving & Self-Simplifying:** Governance is not a static rulebook. As tools, models, and habits mature, we learn from real friction—tightening what matters, retiring constraints that no longer serve, and refining the building blocks so working together gets calmer and more capable over time.
+
+## Governance Philosophy: Compass & Brakes
+Governance balances two realities:
+- **The Compass (`Ideal State`):** Project `AGENTS.md` files define a long-term experiential vision so every change pulls in a coherent direction rather than accruing ad-hoc patches.
+- **The Brakes (`global/rules/` & Gates):** Current AI systems have real limitations—context drift, overconfident assumptions, blind spots across system boundaries, and no real-world accountability. Agents are **bounded, human-steered tools, not autonomous peers or full partners** in achieving the Ideal State.
+- **Authoring Balance:** Rules must never let agents chase the Ideal State unfettered. Keep `always_on` guardrails crisp and enforceable (human gates, narrow scope, explicit verification), and keep directional vision non-prescriptive so the human architect—not the model—decides when and how to evolve the system.
+
 ## 1. Placement & Context-Budget Ladder
 Place every new governance item in the lowest-cost tier that still enforces the invariant:
 1. **`global/rules/` (`trigger: always_on`):** Universal hard guardrails across all machines/repos only. Keep each edit to a single tight clause; prefer condensing over appending.
