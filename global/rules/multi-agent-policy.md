@@ -24,6 +24,7 @@ description: "Multi-agent orchestration, native Orchestrator alignment, model ro
 | **Builders** | **`flash` (`hydrogen-high`, Default)** / **Escalated (`inherit` or `pro`)** | **`flash`** / **escalated (`inherit` or `pro`)** / Native Executor | Gate 1 selects `flash` (default), Native Hydrogen Executor (1–3 file lean edits), or **escalated** (`inherit` on parent-switched **Neon `Med/High`**, or `pro` no-switch fallback) for complex async/concurrency, SQLite schema/locking, auth/security, or cross-module state. |
 | **Architecture & Deep Reasoning *(Non-Builder)*** | **Neon (`High`/`Extra`)** or **Carbon (`Med`/`High`)** | Parent switch | Upfront design/audit: greenfield protocol/SQLite schema, Systems Arch, Deep Security threat modeling, or `> 512K` context. Prefer **Neon** as everyday heavy default; **Carbon** for high-stakes threat modeling, gnarly concurrency, or second opinion. |
 | **Code Review** | **Orchestrator / Standalone Parent** | **`flash`** (Std) / **escalated (`inherit` or `pro`)** (Heavy) | Fresh-context Adversarial Review (Section 2): `flash` for Standard, **escalated** (`inherit` on **Neon `Med/High`**, or `pro` fallback) for Heavy. |
+| **Documenter** | **Parent / `flash` Subagent** | **`flash`** / **Parent** / `skip` | Post-Review doc updates (Section 2b): `flash` for multi-file/runbook updates, Parent for 1–2 line doc tweaks, `skip` when no user/API/ops surface changed. |
 | **Surgical regex/parser, crypto (`vouch.md`)** | **Claude Sonnet / Opus 5.5** | Parent switch | Claude and GPT models pool; opt-in only when requested by the user. |
 
 ## 2. Adversarial Reviewer Rules
@@ -32,6 +33,12 @@ description: "Multi-agent orchestration, native Orchestrator alignment, model ro
 - **Tiers:** **Standard (`< 300` lines)** → fresh `flash` (`hydrogen-high`) subagent. **Heavy (`> 300` lines, concurrency, SQLite/state, or security-sensitive)** → **escalated** (`inherit` on parent-switched **Neon `Med`/`High`**, or `pro` no-switch fallback). *(Pure mechanical splits/moves with no concurrency, state, security, or contract changes may use Standard `flash` review per `refactoring-policy.md`.)*
 - **YAGNI & Bloat Check:** Flag unnecessary abstractions, dead code, speculative knobs, or complexity drift beyond the Gate 1 footprint alongside correctness and security; surface strictly leaner designs prominently rather than as buried nits.
 - **Test Refactor / Pruning Audit:** When reviewing test cleanups, audit every removed `assert` / `raises` line in the diff for 1-to-1 invariant preservation and verify a before/after production coverage diff (stdlib `trace` if `coverage` is absent)—passing `pytest` alone is insufficient.
+
+### 2b. Post-Review Documenter Rules
+- **Skip Document:** Pure internal refactors, bug fixes with no behavior/CLI/API/config change, test-only edits, or already docs-only tasks.
+- **Trigger Document:** New or changed CLI flags, APIs/endpoints, env vars, Compose/service topology, setup/runbook steps, or `README.md` / `AGENTS.md` invariants.
+- **Grounded & Scoped:** Document strictly from the verified `git diff` and final files, touching only Gate 1-approved doc targets; never leak ephemeral session/plan labels (per `git-workflow.md` §2).
+- **Docstrings vs. Markdown & Re-Check:** Builders own inline code docstrings (verified during Build/Review); Documenter owns `*.md` / runbook files (`skip` extra code review for docs-only edits, or re-run `py_compile`/`pytest` if any source file is touched).
 
 ## 3. PDCA Execution Lifecycle, Builder Gates & Dispatch Contract
 **Boundaries:**
@@ -49,8 +56,9 @@ description: "Multi-agent orchestration, native Orchestrator alignment, model ro
    - Confirm **Builder** (`flash` default, Native Hydrogen Executor, or escalated [`inherit` or `pro`]) and **Reviewer** (`flash` Standard vs. escalated [`inherit` or `pro`] Heavy) tiers, then **stop and wait for explicit approval** *(skip only for trivial already-approved follow-ups or explicit immediate-execution authorization)*.
 3. **Do — Build (`flash` Default or Approved Tier):** Feature branch or NVMe worktree (`git worktree add ../worktrees/<slug> -b <feat|fix>/<slug>`, or `/mnt/fast/worktrees/<slug>` on `toniabomserv`) with non-overlapping write scopes; never double-spawn `flash` when Native Hydrogen Executor is selected.
    - *Worktrees:* Symlink `.venv` (or run its `pytest` directly); mock `.env` unless integration tests require it; wait for an owning subagent to finish before another reads its write-scope files; `.git` pointers reference the parent repo (often outside sandbox).
-4. **Check — Review & Verify:** Run verification (`py_compile`/`pytest`/`bash -n`/`verify_stack.sh`). For non-trivial diffs, dispatch a fresh-context Adversarial Reviewer (reads `git diff` and critical lines directly; for wide caller lookups—especially before Heavy Review—pre-scout `file:line` targets with `flash_lite` upfront and pass them in the prompt; Scouts only locate, never summarize). Escalate tier (`inherit` or `pro`) on user approval if needed; **halt and report findings** before fixing; delete temporary `SPEC.md` before commit handoff.
-5. **Act — Parent Reflection Pass:** After verification passes on non-trivial work, close the PDCA loop at handoff with a brief reflection (stay silent on routine clean passes): note any genuine friction, brittle seams, or backtrack candidates noticed, and flag candidate refactoring items or repeatable workflows worth turning into a skill only when clearly earned.
+4. **Check — Review & Verify:** Run verification (`py_compile`/`pytest`/`bash -n`/`verify_stack.sh`). For non-trivial diffs, dispatch a fresh-context Adversarial Reviewer (reads `git diff` and critical lines directly; for wide caller lookups—especially before Heavy Review—pre-scout `file:line` targets with `flash_lite` upfront and pass them in the prompt; Scouts only locate, never summarize). Escalate tier (`inherit` or `pro`) on user approval if needed; **halt and report findings** before fixing.
+5. **Document (Post-Review, When Scoped):** After Review & Verify pass, dispatch the Documenter (or update as Parent) strictly for Gate 1-approved doc targets per Section 2b; delete temporary `SPEC.md` before commit handoff.
+6. **Act — Parent Reflection Pass:** After verification (and any scoped Document pass) completes on non-trivial work, close the PDCA loop at handoff with a brief reflection (stay silent on routine clean passes): note any genuine friction, brittle seams, or backtrack candidates noticed, and flag candidate refactoring items or repeatable workflows worth turning into a skill only when clearly earned.
 
 **Builder Scope-Expansion Break (0 Strikes — Clean Re-Plan Halt):**
 Halt immediately without out-of-scope edits whenever a Builder/Executor hits:
@@ -62,8 +70,8 @@ Halt immediately without out-of-scope edits whenever a Builder/Executor hits:
 - *Return format:* (1) out-of-scope files/assumptions hit, (2) why current spec cannot finish cleanly, (3) proposed spec delta for fresh Gate 1 approval. Clean scope breaks are **0 strikes**.
 
 **Parent → Subagent Dispatch Contract:** Every `invoke_subagent` prompt must state:
-- **Exact File / Diff Scope:** Read-only paths for **Scouts**; explicit **non-overlapping** write-allowed files for **Builders**; changed files / `git diff` target + acceptance criteria for **Reviewers** (strictly read-only).
-- **Goal & Verification:** Expected findings format (Reviewers) or runnable check (`py_compile`, `pytest`, `bash -n`, `verify_stack.sh` for Builders).
+- **Exact File / Diff Scope:** Read-only paths for **Scouts**; explicit **non-overlapping** write-allowed files for **Builders**; changed files / `git diff` target + acceptance criteria for **Reviewers** (strictly read-only); read-only verified `git diff` + changed code and write-allowed *only* to Gate 1-approved doc files for **Documenters**.
+- **Goal & Verification:** Expected findings format (Reviewers), approved doc targets + diff-grounding rule (Documenters), or runnable check (`py_compile`, `pytest`, `bash -n`, `verify_stack.sh` for Builders).
 - **Strike & Gate Guardrails:** State **0-Strike Scope-Expansion Break** and **2-Strike Halt** (stop after 2 consecutive verification/fix failures and report to parent/coordinator—never silently retry or bypass gates).
 - **Exclusions:** Never read `.env` values, `*.tar.gz`, or raw transcripts.
 
