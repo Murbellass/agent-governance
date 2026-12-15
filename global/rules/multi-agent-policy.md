@@ -76,6 +76,7 @@ Halt immediately without out-of-scope edits whenever a Builder/Executor hits:
 **Parent → Subagent Dispatch Contract:** Every `invoke_subagent` prompt must state:
 - **Exact File / Diff Scope:** Read-only paths for **Scouts**; explicit **non-overlapping** write-allowed files for **Builders**; changed files / `git diff` target + acceptance criteria for **Reviewers** (strictly read-only); read-only verified `git diff` + changed code and write-allowed *only* to Gate 1-approved doc files for **Documenters**.
 - **Goal & Verification:** Expected findings format (Reviewers), approved doc targets + diff-grounding rule (Documenters), or runnable check (`py_compile`, `pytest`, `bash -n`, `verify_stack.sh` for Builders).
+- **A3 Context & Budget (Builders):** State `Context (Gemba → Target)`, `Complexity Budget`, and `Pre-Mortem` (high-risk only)—skip temp `SPEC.md` unless multi-worktree.
 - **Strike & Gate Guardrails:** State **0-Strike Scope-Expansion Break** and **2-Strike Halt** (stop after 2 consecutive verification/fix failures and report to parent/coordinator—never silently retry or bypass gates).
 - **Exclusions:** Never read `.env` values, `*.tar.gz`, or raw transcripts.
 
