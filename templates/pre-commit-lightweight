@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+branch="$(git symbolic-ref --quiet --short HEAD || true)"
+if [[ "${branch}" == "main" || "${branch}" == "master" ]]; then
+  echo "ERROR: Direct commits to '${branch}' are blocked. Create a feature/fix branch first." >&2
+  exit 1
+fi
+
+git diff --cached --check
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --no-banner --log-level=warn
+else
+  while IFS= read -r -d '' staged_file; do
+    [[ -n "${staged_file}" ]] || continue
+    base="$(basename "${staged_file}")"
+    case "${base}" in
+      .env.example|.env.sample|.env.template)
+        ;;
+      .env|.env.*|.nexus_api_key|rclone.conf|*.key|*.pem)
+        echo "ERROR: Refusing to commit protected secret file '${staged_file}'." >&2
+        exit 1
+        ;;
+    esac
+  done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+
+  if git diff --cached -U0 --diff-filter=ACMR | grep -E '^\+[^+]' | grep -E 'BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}' >/dev/null; then
+    echo "ERROR: Potential secret detected in staged diff." >&2
+    exit 1
+  fi
+fi
+
+staged_py=()
+while IFS= read -r -d '' f; do
+  [[ -f "${f}" ]] && staged_py+=("${f}")
+done < <(git diff --cached --name-only -z --diff-filter=ACMR -- '*.py')
+
+if [[ "${#staged_py[@]}" -gt 0 ]]; then
+  if command -v ruff >/dev/null 2>&1; then
+    ruff check "${staged_py[@]}"
+  else
+    python3 -B -m py_compile "${staged_py[@]}"
+  fi
+fi
+
+staged_sh=()
+while IFS= read -r -d '' f; do
+  [[ -f "${f}" ]] && staged_sh+=("${f}")
+done < <(git diff --cached --name-only -z --diff-filter=ACMR -- '*.sh')
+
+if [[ "${#staged_sh[@]}" -gt 0 ]]; then
+  bash -n "${staged_sh[@]}"
+fi

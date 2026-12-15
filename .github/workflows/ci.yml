@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate governance rules and hooks
+        run: python3 -B scripts/validate_governance.py
+
+      - name: Run unit tests
+        run: python3 -B -m unittest discover -s scripts/tests -v
+
+      - name: Check shell script syntax
+        run: bash -n install_global_rules.sh .githooks/pre-commit templates/pre-commit-lightweight
+
+      - name: Ruff lint
+        uses: astral-sh/ruff-action@v3
+        with:
+          args: "check --config templates/ruff.toml ."
