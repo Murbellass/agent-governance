@@ -14,6 +14,7 @@ Lightweight, multi-layer governance for AI coding assistants (Antigravity App/CL
 - **`templates/`** — Portable starters for new personal or shared/work repositories:
   - `AGENTS.md.template`, `.gitignore.base`, `SPEC.md`
   - `ruff.toml`, `pre-commit-lightweight` (strict `main` protection for shared repos), `ci-python-mcp.yml` (Python/MCP CI with `ruff`, `mypy`, `pytest`, `gitleaks`).
+- **`AGENTS.md` / `ATTRIBUTION.md`** — Governance authoring standards, Ideal State, and zero-token attribution for all borrowed methodologies and OSS tooling.
 - **`install_global_rules.sh`** — Idempotent installer symlinking `global/rules/*.md`, `global/hooks/hooks.json`, and `global/hooks/` into `~/.gemini/config/` (and pruning stale links).
 
 ## Choosing the Right Layer (Hooks vs. Rules vs. Skills)
@@ -32,6 +33,8 @@ Place every new guardrail or workflow in the lowest-cost layer that reliably enf
 - Repeated a mistake twice? → **Hook** (if mechanical) or **Rule** (if judgment-based).
 - Repeated a 4+ step procedure twice? → **Skill** (`SKILL.md`).
 - `AGENTS.md` growing past ~150 lines? → Split subsystem invariants into a `model_decision` `.agents/rules/*.md`.
+- Failure or friction repeated twice? → Push prevention down a rung (prose → test/hook) rather than adding more rule text (**Poka-Yoke**).
+- Rule hasn't prevented a real failure after a model/tooling upgrade? → Retire or collapse it (**Double-Loop Sunset**).
 
 ## Setup on a Machine
 

@@ -29,6 +29,8 @@ Place every new governance item in the lowest-cost tier that still enforces the 
 - **No Duplication:** Do not repeat `agy-customizations` mechanics, generic coding advice, or prose already covered by another rule—cross-reference instead.
 - **Canonical Repo Edits Only:** Always edit files in this repo on a feature branch from `main`—never edit `~/.gemini/config/rules/*` directly without branching here.
 - **Template & Inventory Parity:** When adding, renaming, or removing a file under `global/rules/`, update the rule list in `README.md` and `templates/AGENTS.md.template`, and re-run `./install_global_rules.sh` to refresh symlinks and prune stale ones.
+- **Semantic Compression Pass:** During governance updates and reviews, evaluate new and existing verbose prose for opportunities to tighten into `Canonical Term + 1-line Operational Hook` (across any domain—e.g., `fail-closed`, `idempotent`, `YAGNI`, `Gemba`) and suggest candidates to the user before rewriting—probing uncertain edits with `semantic-compression-test`, logging source lineage in `ATTRIBUTION.md` (`0` tokens), and never compressing hard mechanical brakes or numeric thresholds into bare buzzwords.
+- **Double-Loop Sunset:** After major model/tooling upgrades, retire rules that no longer prevent real failures or can move to 0-token hooks.
 
 ## 3. Verification Before Handoff
 - Run `python3 -B scripts/validate_governance.py --check-symlinks` to verify YAML frontmatter (`trigger` + `description`), per-file `< 24 KB` cap, aggregate `always_on` budget, `hooks.json` structure, and `~/.gemini/config/` symlinks.
