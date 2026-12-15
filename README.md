@@ -23,3 +23,6 @@ git clone https://github.com/Murbellass/agent-governance.git <path/to/agent-gove
 
 ## Syncing Across Machines
 After updating rules on one machine (`git push`), run `git pull` in `agent-governance` on your other machines (`toniabomserv`, `nobara-1`, CachyOS laptop, `steamdeck`) and re-run `./install_global_rules.sh` if new rule files were added.
+
+## License
+Licensed under the [MIT License](LICENSE).
