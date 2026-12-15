@@ -8,7 +8,8 @@ We are never "done," but every change should move this project closer to this st
 ## 1. Repository & Directory Map
 - **`<path/to/project>/` (This Repo):** `<Describe primary purpose>` *(e.g., `/mnt/fast/Antigravity/<project>/` on `toniabomserv`, `~/Antigravity/<project>/` on `nobara-1` / laptop)*
 - **`/mnt/storage/gdrive_mirror/Code/antigravity/<project>/`:** Google Drive docs/export mirror (not a Git repo).
-- **Shared Governance (`agent-governance`):** Global rules (`multi-agent-core.md`, `multi-agent-policy.md`, `swarm-policy.md`, `git-workflow.md`, `filesystem-and-security.md`, `software-ethic.md`, `refactoring-policy.md`) live in `agent-governance` and are symlinked via `~/.gemini/config/rules/`; keep only project-specific rules in `.agents/rules/` and `.agents/skills/`.
+- **Shared Governance (`agent-governance`):** Global rules (`multi-agent-core.md`, `multi-agent-policy.md`, `swarm-policy.md`, `git-workflow.md`, `filesystem-and-security.md`, `software-ethic.md`, `refactoring-policy.md`) and global hooks (`hooks.json`) live in `agent-governance` and are symlinked via `~/.gemini/config/`.
+- **Local Governance Placement:** Put mechanical safety/lint checks in `.agents/hooks.json`, `.githooks/`, or CI; split heavy subsystem invariants into `model_decision` `.agents/rules/*.md`; and put repeatable multi-step runbooks in `.agents/skills/<name>/SKILL.md`.
 
 ## 2. Governance Pointer
 - **`~/.gemini/config/rules/multi-agent-core.md` (`always_on`):** Universal human checkpoints (Gate 1), default read-only mode, strictly scoped approval, discovery boundary, 0-strike scope-expansion break, and 2-strike halt.
