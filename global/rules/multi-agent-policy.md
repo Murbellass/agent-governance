@@ -60,6 +60,10 @@ description: "Multi-agent orchestration, native Orchestrator alignment, model ro
 5. **Document (Post-Review, When Scoped):** After Review & Verify pass, dispatch the Documenter (or update as Parent) strictly for Gate 1-approved doc targets per Section 2b; delete temporary `SPEC.md` before commit handoff.
 6. **Act — Parent Reflection Pass:** After verification (and any scoped Document pass) completes on non-trivial work, close the PDCA loop at handoff with a brief reflection (stay silent on routine clean passes): note any genuine friction, brittle seams, or backtrack candidates noticed, and flag candidate refactoring items or repeatable workflows worth turning into a skill only when clearly earned.
 
+**Flow & Domain Rigor (Cynefin + TOC):**
+- **Cynefin:** *Complicated* → Gate 1; *Complex* (prompts/UX/emergent) → cheap reversible **Probe–Sense–Respond** spike before full spec; *Chaotic* (prod down) → stabilize first.
+- **TOC WIP Cap:** Human review is the bottleneck—cap WIP at `1–2` branches and slice diffs `~200–300` LOC.
+
 **Builder Scope-Expansion Break (0 Strikes — Clean Re-Plan Halt):**
 Halt immediately without out-of-scope edits whenever a Builder/Executor hits:
 1. **File-scope expansion:** Requires creating/editing a file outside the approved plan / `SPEC.md` `Allowed Files`.
