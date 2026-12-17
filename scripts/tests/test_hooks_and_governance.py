@@ -171,6 +171,123 @@ class TestPreToolGuardGitAndMainBranch(unittest.TestCase):
         self.assertEqual(parsed["decision"], "deny")
 
 
+class TestPreToolGuardBuilderSpec(unittest.TestCase):
+    def test_non_builder_subagents_allow_without_spec(self) -> None:
+        for tool_args in (
+            {"TypeName": "research", "Role": "Codebase Researcher", "Prompt": "Find auth callers."},
+            {"TypeName": "image-generator", "Role": "Asset Creator", "Prompt": "Draw icon."},
+            {"TypeName": "self", "Role": "Codebase Scout", "Prompt": "Locate files."},
+            {"TypeName": "self", "Role": "Adversarial Reviewer", "Prompt": "Review diff."},
+            {"TypeName": "self", "Role": "Implementation Reviewer", "Prompt": "Review PR."},
+            {"TypeName": "self", "Role": "Refactor Auditor", "Prompt": "Audit refactor."},
+            {"TypeName": "self", "Role": "Planner", "Prompt": "Plan feature."},
+            {"TypeName": "self", "Role": "Documenter", "Prompt": "Update README."},
+        ):
+            res = pre_tool_guard.evaluate({"toolCall": {"name": "invoke_subagent", "args": tool_args}})
+            self.assertEqual(res["decision"], "allow", f"Expected allow for {tool_args}")
+
+    def test_builder_subagent_denies_when_spec_missing_or_unreferenced(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            res_no_ref = pre_tool_guard.evaluate(
+                {
+                    "cwd": tmpdir,
+                    "toolCall": {
+                        "name": "invoke_subagent",
+                        "args": {"TypeName": "self", "Role": "Backend Builder", "Prompt": "Edit foo.py."},
+                    },
+                }
+            )
+            self.assertEqual(res_no_ref["decision"], "deny")
+
+            res_no_file = pre_tool_guard.evaluate(
+                {
+                    "cwd": tmpdir,
+                    "toolCall": {
+                        "name": "invoke_subagent",
+                        "args": {
+                            "TypeName": "self",
+                            "Role": "Backend Engineer",
+                            "Prompt": "Follow SPEC.md and edit foo.py.",
+                        },
+                    },
+                }
+            )
+            self.assertEqual(res_no_file["decision"], "deny")
+
+            templates_dir = Path(tmpdir) / "templates"
+            templates_dir.mkdir()
+            (templates_dir / "SPEC.md").write_text("# template\n", encoding="utf-8")
+            res_template_only = pre_tool_guard.evaluate(
+                {
+                    "cwd": tmpdir,
+                    "toolCall": {
+                        "name": "invoke_subagent",
+                        "args": {
+                            "TypeName": "self",
+                            "Role": "Backend Builder",
+                            "Prompt": "Use templates/SPEC.md to guide changes.",
+                        },
+                    },
+                }
+            )
+            self.assertEqual(res_template_only["decision"], "deny")
+
+    def test_builder_subagent_allows_when_spec_exists_in_cwd_git_root_or_prompt_path(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            non_git = Path(tmpdir) / "plain"
+            non_git.mkdir()
+            (non_git / "SPEC.md").write_text("# SPEC: plain\n", encoding="utf-8")
+            res_non_git = pre_tool_guard.evaluate(
+                {
+                    "cwd": str(non_git),
+                    "toolCall": {
+                        "name": "invoke_subagent",
+                        "args": {"TypeName": "self", "Role": "Executor", "Prompt": "Follow SPEC.md."},
+                    },
+                }
+            )
+            self.assertEqual(res_non_git["decision"], "allow")
+
+            repo = Path(tmpdir) / "repo"
+            subprocess.run(["git", "init", "-b", "main", str(repo)], check=True, capture_output=True)
+            nested = repo / "sub" / "dir"
+            nested.mkdir(parents=True)
+            (repo / "SPEC.md").write_text("# SPEC: test\n", encoding="utf-8")
+
+            res_git_root = pre_tool_guard.evaluate(
+                {
+                    "cwd": str(nested),
+                    "toolCall": {
+                        "name": "invoke_subagent",
+                        "args": {"TypeName": "self", "Role": "Python Builder", "Prompt": "Implement SPEC.md."},
+                    },
+                }
+            )
+            self.assertEqual(res_git_root["decision"], "allow")
+
+            with tempfile.TemporaryDirectory() as worktree:
+                wt_spec = Path(worktree) / "SPEC.md"
+                wt_spec.write_text("# SPEC: wt\n", encoding="utf-8")
+                for prompt in (
+                    f"Read [{wt_spec}] and apply changes.",
+                    f"Read file://{wt_spec} and apply changes.",
+                ):
+                    res_explicit = pre_tool_guard.evaluate(
+                        {
+                            "cwd": "/tmp",
+                            "toolCall": {
+                                "name": "invoke_subagent",
+                                "args": {
+                                    "TypeName": "self",
+                                    "Role": "Refactor Implementer",
+                                    "Prompt": prompt,
+                                },
+                            },
+                        }
+                    )
+                    self.assertEqual(res_explicit["decision"], "allow", f"Failed for {prompt}")
+
+
 class TestValidateGovernance(unittest.TestCase):
     def test_repo_passes_validation(self) -> None:
         errors, _warnings = validate_governance.validate(REPO_ROOT, check_symlinks=False)

@@ -14,6 +14,23 @@ from pathlib import Path
 ENV_ALLOWED_NAMES = frozenset({".env.example", ".env.sample", ".env.template"})
 EXACT_SECRET_NAMES = frozenset({".nexus_api_key", "rclone.conf"})
 SECRET_SUFFIXES = (".key", ".pem")
+BUILD_ROLE_KEYWORDS = ("builder", "executor", "implement", "coder", "refactor", "fixer", "engineer", "developer")
+READONLY_ROLE_KEYWORDS = (
+    "scout",
+    "review",
+    "audit",
+    "research",
+    "document",
+    "monitor",
+    "explorer",
+    "analyst",
+    "planner",
+    "verifier",
+    "tester",
+    "qa",
+    "architect",
+)
+SPEC_PATH_RE = re.compile(r"(?:file://)?(?:[^\s\"'`()<>[\]]*[\\/])?spec\.md", re.IGNORECASE)
 
 GIT_GLOBAL_OPTS_WITH_ARG = frozenset(
     {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix", "--config-env"}
@@ -359,6 +376,73 @@ def _check_main_branch_edit(raw_path: str, cwd: str | None = None) -> dict[str, 
     return None
 
 
+def _is_real_spec_file(candidate: Path) -> bool:
+    """Return True if candidate is an existing SPEC.md file outside templates/."""
+    return candidate.name.lower() == "spec.md" and candidate.parent.name.lower() != "templates" and candidate.is_file()
+
+
+def _spec_exists(prompt: str, cwd: str | None = None) -> bool:
+    """Return True if a SPEC.md referenced in prompt or present in cwd/git-root exists."""
+    for match in SPEC_PATH_RE.findall(prompt):
+        cleaned = match.strip(".,:;[]\"'`()<>")
+        if cleaned.lower().startswith("file://"):
+            cleaned = cleaned[7:]
+        resolved = _resolve_target_path(cleaned, cwd=cwd)
+        if _is_real_spec_file(resolved):
+            return True
+
+    if cwd:
+        cwd_path = Path(os.path.expanduser(cwd))
+        if _is_real_spec_file(cwd_path / "SPEC.md"):
+            return True
+        try:
+            proc = subprocess.run(
+                ["git", "-C", str(cwd_path), "rev-parse", "--show-toplevel"],
+                capture_output=True,
+                text=True,
+                timeout=2,
+                check=False,
+            )
+            top = proc.stdout.strip()
+            if proc.returncode == 0 and top:
+                if _is_real_spec_file(Path(top) / "SPEC.md"):
+                    return True
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+    return False
+
+
+def _check_builder_spec(args: dict, cwd: str | None = None) -> dict[str, str] | None:
+    """Rule D check for invoke_subagent: require an existing SPEC.md for Builder dispatches."""
+    type_name = str(args.get("TypeName") or args.get("typeName") or "").strip().lower()
+    if type_name in {"research", "image-generator"}:
+        return None
+
+    role = str(args.get("Role") or args.get("role") or "").strip().lower()
+    has_readonly = any(k in role for k in READONLY_ROLE_KEYWORDS)
+    if has_readonly and "builder" not in role and "executor" not in role:
+        return None
+    has_build = any(k in role for k in BUILD_ROLE_KEYWORDS)
+    if not has_build:
+        return None
+
+    prompt = str(args.get("Prompt") or args.get("prompt") or "")
+    if "spec.md" not in prompt.lower():
+        return _deny(
+            "Builder invoke_subagent requires a SPEC.md (create from agent-governance/templates/SPEC.md "
+            "and reference SPEC.md in Prompt) per multi-agent-policy.md."
+        )
+
+    if not _spec_exists(prompt, cwd=cwd):
+        return _deny(
+            "SPEC.md was referenced in Prompt but no SPEC.md file exists in cwd, git root, or the given path; "
+            "create SPEC.md first."
+        )
+
+    return None
+
+
 def evaluate(payload: dict) -> dict[str, str]:
     """Evaluate a PreToolUse payload and return the hook decision dictionary."""
     tool_call = payload.get("toolCall")
@@ -402,6 +486,10 @@ def evaluate(payload: dict) -> dict[str, str]:
         if git_decision is not None:
             return git_decision
         return _allow()
+
+    if name == "invoke_subagent":
+        spec_decision = _check_builder_spec(args, cwd=cwd)
+        return spec_decision if spec_decision is not None else _allow()
 
     return _allow()
 

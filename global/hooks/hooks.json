@@ -2,7 +2,7 @@
   "security-and-git-gates": {
     "PreToolUse": [
       {
-        "matcher": "read_file|write_file|edit_file|run_command",
+        "matcher": "read_file|write_file|edit_file|run_command|invoke_subagent",
         "hooks": [
           {
             "type": "command",

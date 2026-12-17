@@ -30,6 +30,11 @@ fi
 
 git diff --cached --check
 
+if [[ -n "$(git diff --cached --name-only --diff-filter=ACMR -- SPEC.md)" ]]; then
+  echo "ERROR: Refusing to commit temporary root 'SPEC.md'; delete it before committing." >&2
+  exit 1
+fi
+
 if command -v gitleaks >/dev/null 2>&1; then
   gitleaks protect --staged --no-banner --log-level=warn
 else
